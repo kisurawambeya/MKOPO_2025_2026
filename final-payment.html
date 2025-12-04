@@ -1,0 +1,202 @@
+<!DOCTYPE html><html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Malipo ya Mwisho - Kisura Wa Mbeya</title>
+<style>
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: url('background.jpg') no-repeat center center fixed;
+    background-size: cover;
+    color: #000;
+}
+.overlay {
+    background: rgba(255, 255, 255, 0.95);
+    min-height: 100vh;
+    padding: 20px 0;
+}
+.container {
+    background: white;
+    width: 90%;
+    max-width: 450px;
+    margin: auto;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 0 25px rgba(0,0,0,0.15);
+}
+h2, h3 {
+    text-align: center;
+    color: #1a73e8;
+}
+.highlight, .payment-box {
+    background: #eaf3ff;
+    padding: 15px;
+    border-left: 4px solid #1a73e8;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+.payment-box {
+    background: #fff4e6;
+    border-left: 4px solid #ff9d00;
+}
+.payment-image {
+    width: 100%;
+    border-radius: 10px;
+    margin: 10px 0;
+}
+label {
+    font-weight: 600;
+    display: block;
+    margin-top: 12px;
+}
+input, select {
+    width: 100%;
+    padding: 11px;
+    margin-top: 5px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    background: #f9f9f9;
+    font-size: 15px;
+}
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 25px;
+    background: #1a73e8;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    transition: 0.2s;
+}
+button:hover { background: #0f5ec9; transform: translateY(-1px); }
+#lastAmount { text-align:center; font-size:22px; font-weight:bold; color:#ff9d00; margin-bottom:10px; }
+.popup {
+    display: none;
+    position: fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background: rgba(0,0,0,0.6);
+    justify-content:center; align-items:center;
+    z-index:1000;
+}
+.popup-content {
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    text-align:center;
+    width:90%;
+    max-width:350px;
+    box-shadow:0 0 20px rgba(0,0,0,0.3);
+}
+</style>
+</head>
+<body><div class="overlay">
+    <div class="container">
+        <h2>MALIPO YA MWISHO</h2>    <div class="highlight">
+        <strong>Hongera!</strong><br>
+        Sasa unachotakiwa ni kulipa malipo ya mwisho kwa ajili ya <strong>Record Verification + Stamp Signature</strong> kutoka Ofisi Kuu.
+        <br><br>
+        <strong>Kumbuka:</strong> Muamala wako utarejeshewa baada ya mchakato huu, hivyo usiwe na wasiwasi lolote.
+    </div>
+
+    <div class="payment-box">
+        <strong>Kiasi cha Malipo:</strong> Tsh <span id="lastAmount">81,000</span><br><br>
+        <strong>Tuma Malipo Haya Kwa:</strong><br>
+        Jina: <strong>NEEMA DOTTO MABULA</strong><br>
+        Mtandao: <strong>Vodacom</strong><br>
+        Nambari: <strong>0792164260</strong><br>
+        <img src="malipo.jpg" alt="Payment Image" class="payment-image">
+    </div>
+
+    <label>Jina la Mtumaji</label>
+    <input type="text" id="senderName">
+
+    <label>Mtandao Uliotumia Kulipa</label>
+    <select id="networkUsed">
+        <option value="">Chagua Mtandao</option>
+        <option value="Vodacom">Vodacom</option>
+        <option value="Tigo">Tigo</option>
+        <option value="Airtel">Airtel</option>
+        <option value="Halotel">Halotel</option>
+    </select>
+
+    <label>Namba ya Muamala</label>
+    <input type="text" id="transactionCode" placeholder="Mfano: PEX45D78W">
+
+    <button onclick="submitFinal()">Thibitisha Malipo</button>
+</div>
+
+</div><div class="popup" id="popup">
+    <div class="popup-content">
+        <h3>Malipo Yamepokelewa!</h3>
+        <p>Tafadhali subiri kidogo, utapelekwa WhatsApp ili kuthibitisha malipo yako.</p>
+    </div>
+</div><script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import { getDatabase, ref, push } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDQQ2bp-sMxozUbHur0lyESaHKThrM8zNs",
+    authDomain: "kisurawambeya-10bb7.firebaseapp.com",
+    databaseURL: "https://kisurawambeya-10bb7-default-rtdb.firebaseio.com/",
+    projectId: "kisurawambeya-10bb7",
+    storageBucket: "kisurawambeya-10bb7.appspot.com",
+    messagingSenderId: "230441564494",
+    appId: "1:230441564494:web:4f5d6630d4220a9184461f",
+    measurementId: "G-SBCV2PZZ1J"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+document.getElementById("lastAmount").textContent = "Tsh 81,000";
+
+function submitFinal() {
+    const senderName = document.getElementById("senderName").value;
+    const network = document.getElementById("networkUsed").value;
+    const code = document.getElementById("transactionCode").value;
+
+    if(senderName === "" || network === "" || code === "") {
+        alert("Tafadhali jaza taarifa zako kikamilifu.");
+        return;
+    }
+
+    const popup = document.getElementById("popup");
+    popup.style.display = "flex";
+
+    push(ref(db, "kisuraFinalPayments"), {
+        senderName,
+        network,
+        code,
+        finalFee: 81000,
+        timestamp: new Date().toLocaleString(),
+        status: "Pending"
+    }).then(() => {
+        setTimeout(() => {
+            const adminNumber = "255702448518";
+            const message = 
+`Nimekamilisha malipo ya mwisho.
+
+Jina: ${senderName}
+Mtandao: ${network}
+Namba ya Muamala: ${code}
+Kiasi: Tsh 81,000
+
+Tafadhali hakiki taarifa zangu.`;
+            window.location.href = "https://wa.me/" + adminNumber + "?text=" + encodeURIComponent(message);
+        }, 2000);
+    }).catch(err => {
+        alert("Hitilafu: " + err);
+        popup.style.display = "none";
+    });
+}
+</script></body>
+</html>
